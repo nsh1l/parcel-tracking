@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { detectCarrier } from "../detector.js";
 import { validateTrackingNumber } from "../validator.js";
 import { buildUrl, format } from "../url-builder.js";
+import { isBarcodeScanSupported, normalizeScannedCode } from "../scanner.js";
 
 describe("parcel tracking domain logic", () => {
   test("detects unique carrier formats without guessing ambiguous 12-digit numbers", () => {
@@ -67,5 +68,16 @@ describe("parcel tracking domain logic", () => {
         itemCount: "2",
       }),
     ).toContain("佐川急便 | 6/25 午前着 | 80サイズ | 2個口 | お問合せNo. 1234-5678-9012");
+  });
+
+  test("normalizes scanned barcode values into tracking numbers", () => {
+    expect(normalizeScannedCode("7673-8462-5781")).toBe("767384625781");
+    expect(normalizeScannedCode(" sf1234567890123 ")).toBe("SF1234567890123");
+    expect(normalizeScannedCode("")).toBe("");
+    expect(normalizeScannedCode(null)).toBe("");
+  });
+
+  test("reports barcode scanning as unsupported without a camera API", () => {
+    expect(isBarcodeScanSupported()).toBe(false);
   });
 });

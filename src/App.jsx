@@ -12,11 +12,13 @@ import {
 import { CARRIERS } from "../carrier.js";
 import { detectCarrier } from "../detector.js";
 import { fetchAllStatuses } from "../scraper.js";
+import { isBarcodeScanSupported } from "../scanner.js";
 import { addSavedItem, getSavedItems, removeSavedItem } from "../storage.js";
 import { buildUrl, carrierLabel, format } from "../url-builder.js";
 import { validateTrackingNumber } from "../validator.js";
+import { BarcodeScanner } from "./BarcodeScanner.jsx";
 
-const MAX_SAVED = 8;
+const MAX_SAVED = 50;
 const CARRIER_KEYS = Object.keys(CARRIERS);
 
 export function App() {
@@ -37,6 +39,7 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [copyState, setCopyState] = useState("");
   const [copyError, setCopyError] = useState("");
+  const [scannerOpen, setScannerOpen] = useState(false);
   const requestIdRef = useRef(0);
 
   useEffect(() => {
@@ -63,6 +66,12 @@ export function App() {
     setBusy(false);
     setCopyState("");
     setCopyError("");
+  }
+
+  function handleScanDetect(code) {
+    setScannerOpen(false);
+    setTrackingNumber(code);
+    setErrorMessage("");
   }
 
   function handleTrackingChange(event) {
@@ -239,6 +248,15 @@ export function App() {
             <div id="tracking-error" className={`error-message${errorMessage ? " show" : ""}`} role="alert">
               {errorMessage || "配送番号を入力してください"}
             </div>
+            {isBarcodeScanSupported() ? (
+              <button
+                className="scan-btn -d:inline-flex -ai:center -jc:center -g:5 -py:10 -px:15 -bdrs:10 -bd -fz:s -fw:600"
+                type="button"
+                onClick={() => setScannerOpen(true)}
+              >
+                📷 バーコードを読み取る
+              </button>
+            ) : null}
           </Stack>
 
           <Stack g="5">
@@ -456,6 +474,12 @@ export function App() {
               )}
             </Stack>
           </Stack>
+          {scannerOpen ? (
+            <BarcodeScanner
+              onDetect={handleScanDetect}
+              onClose={() => setScannerOpen(false)}
+            />
+          ) : null}
         </Stack>
       </Box>
     </Center>
