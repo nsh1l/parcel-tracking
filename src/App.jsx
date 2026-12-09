@@ -38,6 +38,7 @@ export function App() {
   const [copyState, setCopyState] = useState("");
   const [copyError, setCopyError] = useState("");
   const requestIdRef = useRef(0);
+  const badgeTimerRef = useRef(0);
 
   useEffect(() => {
     if (!trackingNumber.trim()) {
@@ -50,10 +51,13 @@ export function App() {
       if (!detected || !CARRIERS[detected]) return;
       setSelectedCarrier(detected);
       setDetectBadge(`${CARRIERS[detected].icon} ${CARRIERS[detected].label}を検出`);
-      window.setTimeout(() => setDetectBadge(""), 3000);
+      badgeTimerRef.current = window.setTimeout(() => setDetectBadge(""), 3000);
     }, 400);
 
-    return () => window.clearTimeout(timeoutId);
+    return () => {
+      window.clearTimeout(timeoutId);
+      window.clearTimeout(badgeTimerRef.current);
+    };
   }, [trackingNumber]);
 
   function clearOutputs() {
