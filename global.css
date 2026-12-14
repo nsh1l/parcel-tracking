@@ -122,7 +122,9 @@
     .tracking-hero .icon {
         position: absolute;
         z-index: 1;
-        inset-block-start: 50%;
+        /* 入力欄（min-block-size: 3.5rem）の縦中央。Stack全体の50%だと
+           バーコードボタン追加後にアイコンが入力欄の下辺へずれる */
+        inset-block-start: 1.75rem;
         inset-inline-start: var(--s20);
         transform: translateY(-50%);
         pointer-events: none;
