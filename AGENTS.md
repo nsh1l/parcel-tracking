@@ -46,12 +46,14 @@ for file in carrier.js detector.js validator.js url-builder.js storage.js scrape
 
 - `index.html` - ViteのHTMLエントリ
 - `src/main.jsx` / `src/App.jsx` - Reactエントリ、UI、状態、イベント処理
+- `src/BarcodeScanner.jsx` - カメラバーコード読み取りオーバーレイ（@zxing/browser を動的 import で遅延読み込み。iOS Safari ではネイティブ BarcodeDetector API が使えないため ZXing 必須）
+- `scanner.js` - スキャン値の正規化・カメラ対応判定（純粋関数、テスト対象）
 - `global.css` - Lism CSSのカスタムレイヤー、レスポンシブスタイル
 - `carrier.js` - 11キャリアの定義、形式、追跡URL
 - `detector.js` - 一意な形式だけを自動検出（曖昧な数字列は `null`）
 - `validator.js` - キャリア別の追跡番号バリデーション
 - `url-builder.js` - URL構築、キャリアラベル、共有用フォーマット
-- `storage.js` - `savedTrackings` のLocalStorage管理（最大8件）
+- `storage.js` - `savedTrackings` のLocalStorage管理（最大50件）
 - `scraper.js` - 本番Workerへのステータス照会
 - `tests/logic.test.mjs` - Bunのドメインロジック回帰テスト
 - `workers/tracking-worker.js` - Cloudflare Worker本体
